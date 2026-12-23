@@ -13,6 +13,7 @@ from build123d import Compound, Cylinder, Part, Pos, Rot, export_step, export_st
 from manifold3d import Manifold, Mesh64
 
 import params as p
+import scales
 import slides
 import test_print
 import vice
@@ -56,6 +57,10 @@ def make_parts() -> dict[str, tuple[Part, tuple, int]]:
         "tommy_bar": (vice.tommy_bar(), FLAT_DOWN, 1),
         "insert": (vice.insert(), UPRIGHT, 1),
         "lock_shoe": (vice.lock_shoe(), UPRIGHT, 2),
+        "x_scale": (scales.x_scale(), (-90, 0, 0), 1),
+        "x_pointer": (scales.x_pointer(), (90, 0, 0), 1),
+        "y_scale": (scales.y_scale(), (0, 90, 0), 1),
+        "y_pointer": (scales.y_pointer(), (0, -90, 0), 1),
     }
 
 
@@ -87,11 +92,13 @@ def place(parts: dict, x=0.0, y=0.0, swivel=0.0, jaw=0.0) -> dict[str, Part]:
         "y_crank": Pos(0, -p.BASE_Y / 2, p.Y_SCREW_Z) * to_front * q["crank"],
         "y_grip": Pos(0, -p.BASE_Y / 2, p.Y_SCREW_Z) * to_front * grip_at * q["grip"],
         "y_lock_nut": Pos(0, y_outer, p.Y_SCREW_Z) * to_front * q["lock_nut"],
+        "y_scale": q["y_scale"],
     }
     for i, (sx, sy) in enumerate([(-1, -1), (-1, 1), (1, -1), (1, 1)]):
         fixed[f"slot_block_{i}"] = Pos(sx * p.TABLE_SLOT_X, sy * p.BOLT_Y, 0) * q["slot_block"]
 
-    on_saddle = {"saddle": q["saddle"], "saddle_gib": q["saddle_gib"], "x_nut": q["x_nut"], "y_nut": q["y_nut"]}
+    on_saddle = {"saddle": q["saddle"], "saddle_gib": q["saddle_gib"], "x_nut": q["x_nut"], "y_nut": q["y_nut"],
+                 "x_pointer": q["x_pointer"], "y_pointer": q["y_pointer"]}
     gib_x = slides.gib_mid(p.BASE_DOVETAIL, +1) + 0.2
     for i, at in enumerate(p.GIB_SCREW_POSITIONS):
         on_saddle[f"gib_screw_short_{i}"] = Pos(gib_x, at, p.BASE_PLATE + 6) * to_right * q["gib_screw_short"]
@@ -99,6 +106,7 @@ def place(parts: dict, x=0.0, y=0.0, swivel=0.0, jaw=0.0) -> dict[str, Part]:
     on_table = {
         "x_table": q["x_table"],
         "table_gib": q["table_gib"],
+        "x_scale": q["x_scale"],
         "x_screw": Pos(p.X_SHOULDER - p.X_SCREW_LENGTH, 0, p.X_SCREW_Z) * to_right * q["x_screw"],
         "x_crank": Pos(p.TABLE_X1, 0, p.X_SCREW_Z) * to_right * q["crank"],
         "x_grip": Pos(p.TABLE_X1, 0, p.X_SCREW_Z) * to_right * grip_at * q["grip"],

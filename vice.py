@@ -5,12 +5,14 @@ Each part is modelled in its assembled position with the jaws fully open.
 from build123d import Axis, Box, Cone, Cylinder, Part, Polygon, Pos, Rot, extrude, fillet
 
 import params as p
-from features import CENTRE_LOW, add_flat, along_x, along_y, block, thread_cutter, threaded_rod
+from features import CENTRE_LOW, add_flat, along_x, along_y, block, prism_y, thread_cutter, threaded_rod
 
 BODY_Z = p.TABLE_TOP + 0.3            # clears the X table when the vice turns
 FACE_Z = p.FLOOR_Z + 0.2
 JAW_TOP = p.FLOOR_Z + p.JAW_HEIGHT
-RIB_Z = p.KEY_SOCKET_Z + p.KEY_SOCKET_H + 2.5
+SLOPE_RISE = (p.KEY_FOOT - p.KEY_NECK) / 2           # height of each 45° key slope
+SOCKET_TOP = p.KEY_SOCKET_Z + p.KEY_SOCKET_H + p.KEY_FOOT / 2 + p.KEY_GAP - p.KEY_ROOF_FLAT / 2
+RIB_Z = SOCKET_TOP + 2.5
 JAW_BACK = p.VICE_REAR - p.JAW_DEPTH + p.FACE_DEPTH      # fixed jaw, behind its face
 
 
@@ -20,6 +22,31 @@ def _disc(extra: float = 0.0) -> Part:
     part += Pos(0, 0, low + rim) * Cone(r, r - p.DISC_TAPER, p.DISC_TAPER, align=CENTRE_LOW)
     neck = BODY_Z - low - rim - p.DISC_TAPER
     return part + Pos(0, 0, BODY_Z - neck) * Cylinder(r - p.DISC_TAPER, neck, align=CENTRE_LOW)
+
+
+def _slot_profile(x: float, top: float) -> list[tuple[float, float]]:
+    """Key slot in the vice floor. A 45° slope replaces the flat lip, so it prints without support."""
+    foot, neck = p.KEY_FOOT / 2 + p.KEY_GAP, p.KEY_NECK / 2 + p.KEY_GAP
+    low, shoulder = p.KEY_SLOT_Z, p.KEY_SLOT_Z + p.KEY_SLOT_WALL
+    return [(x - foot, low), (x + foot, low), (x + foot, shoulder), (x + neck, shoulder + SLOPE_RISE),
+            (x + neck, top), (x - neck, top), (x - neck, shoulder + SLOPE_RISE), (x - foot, shoulder)]
+
+
+def _socket_profile(x: float) -> list[tuple[float, float]]:
+    """Key socket with a 45° roof, so it prints without support."""
+    foot, half_flat = p.KEY_FOOT / 2 + p.KEY_GAP, p.KEY_ROOF_FLAT / 2
+    low, wall = p.KEY_SOCKET_Z, p.KEY_SOCKET_Z + p.KEY_SOCKET_H
+    return [(x - foot, low), (x + foot, low), (x + foot, wall), (x + half_flat, SOCKET_TOP),
+            (x - half_flat, SOCKET_TOP), (x - foot, wall)]
+
+
+def _boss_support(y0: float, y1: float) -> Part:
+    """45° wedge below the jaw screw boss, so its underside prints without support."""
+    r = p.SCREW_BOSS_R
+    side = r / 2 ** 0.5
+    z = p.JAW_SCREW_Z
+    points = [(-side, z - side), (0, z - r * 2 ** 0.5), (side, z - side), (side, z), (-side, z)]
+    return prism_y(points, y0, y1)
 
 
 def _rib_slots(y_face: float, direction: int) -> Part:
@@ -47,21 +74,34 @@ def vice_body() -> Part:
     part = floor - block(-hx - 1, hx + 1, p.PLATE_REAR, JAW_BACK, p.FLOOR_Z, JAW_TOP + 1)
     part += _disc()
     part += along_y(Cylinder(p.SCREW_BOSS_R, p.SCREW_BOSS + 1, align=CENTRE_LOW), y=boss_y, z=p.JAW_SCREW_Z)
+    part += _boss_support(boss_y, p.VICE_FRONT + 1)
     part -= along_y(thread_cutter(p.JAW_THREAD, p.SCREW_BOSS + p.SCREW_PLATE + 2), y=boss_y - 1, z=p.JAW_SCREW_Z)
     part -= _rib_slots(JAW_BACK, +1)
 
-    neck, foot = p.KEY_NECK / 2 + 0.3, p.KEY_FOOT / 2 + 0.3
     rear = p.VICE_REAR + 1
     for x in (-p.KEY_X, p.KEY_X):
-        part -= block(x - foot, x + foot, p.PLATE_REAR, rear, p.KEY_SLOT_Z, p.KEY_SLOT_Z + p.KEY_SLOT_H)
-        part -= block(x - neck, x + neck, p.PLATE_REAR, rear, p.KEY_SLOT_Z, p.KEY_SOCKET_Z + 1)
+        part -= prism_y(_slot_profile(x, p.KEY_SOCKET_Z + 1), p.PLATE_REAR, rear)
         # Tunnel through the fixed jaw, so the keys can go in from the rear
-        part -= block(x - foot, x + foot, JAW_BACK - 1, rear, p.KEY_SOCKET_Z, p.KEY_SOCKET_Z + p.KEY_SOCKET_H)
+        part -= prism_y(_socket_profile(x), JAW_BACK - 1, rear)
 
     part -= Pos(0, 0, p.FLOOR_Z - p.INSERT_DEPTH) * Cylinder(p.INSERT_R, 20, align=CENTRE_LOW)
     for side in (-1, 1):      # swivel pointers
         part -= Pos(side * hx, 0, p.FLOOR_Z) * (Rot(0, 45, 0) * Box(2, 1.0, 40))
+    for mark in _jaw_ruler():
+        part -= mark
     return part
+
+
+def _jaw_ruler() -> list[Part]:
+    """Grooves on top of the fixed jaw every 5 mm from the vice centre, and a centre mark at the front."""
+    depth, top = 0.6, JAW_TOP
+    marks = []
+    for x in range(-45, 50, 5):
+        length = 11 if x == 0 else 7 if x % 10 == 0 else 4
+        half = 0.5 if x == 0 else 0.35
+        marks.append(block(x - half, x + half, p.VICE_REAR - length, p.VICE_REAR + 1, top - depth, top + 1))
+    marks.append(block(-0.5, 0.5, p.VICE_FRONT - 1, p.VICE_FRONT + 7, top - depth, top + 1))
+    return marks
 
 
 def moving_jaw() -> Part:
@@ -73,20 +113,26 @@ def moving_jaw() -> Part:
     clip_y = front + p.TIP_GROOVE_AT
     part -= block(-12.2, 12.2, clip_y, clip_y + p.TIP_GROOVE_W, p.JAW_SCREW_Z - 8, JAW_TOP + 1)
     part -= _rib_slots(back, -1)
-    neck, foot = p.KEY_NECK / 2 + 0.3, p.KEY_FOOT / 2 + 0.3
+    neck = p.KEY_NECK / 2 + p.KEY_GAP
     for x in (-p.KEY_X, p.KEY_X):
         part -= block(x - neck, x + neck, front + 2, back + 1, FACE_Z - 1, p.KEY_SOCKET_Z + 1)
-        part -= block(x - foot, x + foot, front + 2, back + 1, p.KEY_SOCKET_Z, p.KEY_SOCKET_Z + p.KEY_SOCKET_H)
+        part -= prism_y(_socket_profile(x), front + 2, back + 1)
     return part
 
 
 def jaw_key() -> Part:
-    """Double-T key at x = 0. It holds the moving jaw down on the floor."""
+    """Key at x = 0. It holds the moving jaw down on the floor.
+
+    The lower foot matches the 45° slopes of the floor slot, with KEY_GAP square to each face.
+    """
     y0 = p.PLATE_REAR + 2.2
-    neck, foot = p.KEY_NECK / 2, p.KEY_FOOT / 2
+    neck, foot, gap = p.KEY_NECK / 2, p.KEY_FOOT / 2, p.KEY_GAP
     jaw_end = p.PLATE_REAR + p.JAW_DEPTH - p.FACE_DEPTH - 0.2
-    lower_top = p.KEY_SLOT_Z + p.KEY_SLOT_H - 0.2
-    part = block(-foot, foot, y0, y0 + p.KEY_LENGTH, p.KEY_SLOT_Z + 0.2, lower_top)
+    low = p.KEY_SLOT_Z + 0.2
+    shoulder = p.KEY_SLOT_Z + p.KEY_SLOT_WALL + gap - gap * 2 ** 0.5
+    lower_top = shoulder + SLOPE_RISE
+    lower = [(-foot, low), (foot, low), (foot, shoulder), (neck, lower_top), (-neck, lower_top), (-foot, shoulder)]
+    part = prism_y(lower, y0, y0 + p.KEY_LENGTH)
     part += block(-neck, neck, y0, jaw_end, lower_top - 1, p.KEY_SOCKET_Z + 1)
     return part + block(-foot, foot, y0, jaw_end, p.KEY_SOCKET_Z + 0.2, p.KEY_SOCKET_Z + p.KEY_SOCKET_H - 0.2)
 

@@ -18,6 +18,7 @@ python build.py           # test print, all parts, collision checks
 | `features.py` | Dovetails, threads and shared shapes |
 | `slides.py` | Base, saddle, X table, lead screws, cranks |
 | `vice.py` | Vice body, jaws, jaw screw, swivel shoes |
+| `scales.py` | Stick-on travel scales and pointers |
 | `test_print.py` | Test parts |
 | `build.py` | Assembly, collision checks and export |
 
@@ -50,7 +51,7 @@ Change clearances by 0.05 mm at a time.
 ## 2. Print settings (starting point)
 
 - PETG, 0.2 mm layers, 4 walls, 5 top and bottom layers, 25% gyroid infill.
-- 100% infill: all screws, nuts, `jaw_key`, `jaw_clip`, `lock_shoe`.
+- 100% infill: all screws, nuts, `jaw_key`, `jaw_clip`, `lock_shoe`, scales and pointers.
 - 6 walls: `vice_body`, `x_table`.
 - Use a brim on `x_table`, both gibs and all screws.
 
@@ -58,7 +59,7 @@ Change clearances by 0.05 mm at a time.
 |---|---|
 | `saddle` | Below the wings only. Keep them off the sloped dovetail sides. |
 | `x_table` | In the round recess |
-| `vice_body` | Below the overhang around the disc |
+| `vice_body` | Below the flat overhang around the disc only. The key slots and the boss need none. |
 | All other parts | None to start. Check the sliced preview. |
 
 ## 3. Hardware
@@ -84,6 +85,21 @@ Change clearances by 0.05 mm at a time.
 14. Push the screw tip into the jaw. Drop in the jaw clip. Slide both jaw faces in from the top.
 15. Fit the knob and the tommy bar.
 16. Fit the slot blocks on the bolts, and bolt the vice to the drill table.
+
+## 5. Reference marks
+
+Fix the scales and pointers with thin double-sided tape or CA glue.
+
+1. **X scale:** put it on the front face of the X table. Its top edge is flush with the table top, and its left end is 48 mm from the left end of the table.
+2. **Y scale:** put it on the left side of the base. Its top edge is flush with the top of the base plate, and it is centred along the base.
+3. Centre both slides, so the drill is above the centre of the insert.
+4. **X pointer:** put it on the front face of the saddle, 20 mm right of the saddle centre. The arm goes below the X table, and the fin stands in front of the X scale. Move it sideways until the tip is on the 0 mark, then fix it.
+5. **Y pointer:** put it on the left side of the saddle, at the saddle centre. The fin drops in front of the Y scale. Move it until the tip is on the 0 mark, then fix it.
+6. **Jaw ruler:** the grooves on top of the fixed jaw are 5 mm apart. The longest groove and the groove on the front of the vice are on the vice centre.
+
+To make the marks easy to read, rub a dark wax crayon or paint into them, then wipe the surface.
+
+The swivel is square when a pointer on the side of the vice is on the long mark at 0°, 90° or 180°.
 
 ## Use
 

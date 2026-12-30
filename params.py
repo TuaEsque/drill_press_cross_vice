@@ -127,12 +127,14 @@ PLATE_REAR = -JAW_OPENING / 2 - JAW_DEPTH
 VICE_FRONT = PLATE_REAR - SCREW_PLATE
 JAW_SCREW_Z = FLOOR_Z + 19.0
 
-KEY_X = 28.0                  # T-slot centres
+KEY_X = 28.0                  # key slot centres
 KEY_NECK, KEY_FOOT = 8.0, 16.0
+KEY_GAP = 0.3                 # each side of a key
 KEY_SLOT_Z = TABLE_TOP + 1.5
-KEY_SLOT_H = 3.5
+KEY_SLOT_WALL = 1.0           # straight part of the slot; a 45° slope runs from it to the neck
 KEY_SOCKET_Z = FLOOR_Z + 3.0
-KEY_SOCKET_H = 4.5
+KEY_SOCKET_H = 4.5            # straight part of the socket; a 45° roof is above it
+KEY_ROOF_FLAT = 3.0           # width of the bridge at the top of the roof
 KEY_LENGTH = 38.0
 
 TIP_D, TIP_LENGTH = 15.6, 10.0
@@ -145,3 +147,12 @@ TOMMY_D = 8.0
 INSERT_R, INSERT_DEPTH = 15.0, 6.0
 FACE_RIB_X = 34.0
 FACE_RIB_NECK, FACE_RIB_WIDE, FACE_RIB_DEPTH = 10.0, 14.0, 3.0
+
+# --- Reference scales ---------------------------------------------------------
+SCALE_PLATE = 1.2             # strip thickness
+SCALE_RAISE = 0.6             # height of the raised marks and numbers
+SCALE_TEXT = 3.5              # number height
+X_POINTER_AT = 20.0           # X pointer, from the saddle centre; clear of the Y crank
+X_SCALE_X0, X_SCALE_X1 = -12.0, 51.0       # strip ends on the X table front; clear of the M6 screw
+X_SCALE_Z0 = TABLE_TOP - 9.5               # clear of the X gib screws
+Y_SCALE_HALF = 33.0

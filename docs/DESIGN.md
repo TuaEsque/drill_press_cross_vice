@@ -62,7 +62,7 @@ Assumption: the chuck centre is above the centre of the table.
 | Saddle | 102 × 100 × 27.5 mm. Runs on the base and carries the X dovetail. |
 | X table | 142 × 124 × 21.5 mm. Has an 8 mm deep recess for the swivel disc. |
 | Vice body | 100 × 135 mm, with a 110 mm swivel disc below. The floor is 9 mm thick, and 17 mm over the disc. |
-| Moving jaw | Two T-keys run in floor slots and stop it lifting. |
+| Moving jaw | Two keys run in floor slots and stop it lifting. The slots have 45° slopes, not flat lips. |
 | Jaw faces (2) | Slide in, so they are replaceable. One has V-grooves. |
 | Centre insert | Replaceable drill-through area. |
 | X and Y screws (2) | 12 mm diameter, 4 mm pitch. Same thread for both. |
@@ -70,6 +70,8 @@ Assumption: the chuck centre is above the centre of the table.
 | Gibs (2) | Straight strips. Three printed screws push on each one to remove play. |
 | Dials and handles | 40 marks for each turn. One mark is 0.1 mm. |
 | Lock nuts and jaw clip | Hold the screws in place. |
+| Travel scales and pointers (2 sets) | Stick on. 1 mm marks, numbered every 10 mm. They fit the printed base, saddle and X table. |
+| Jaw ruler | Grooves on top of the fixed jaw every 5 mm from the vice centre, and a centre mark on the front. |
 
 ## Metal parts
 
@@ -87,7 +89,7 @@ The edge of the disc is tapered. A fixed lip holds the rear edge. At the front, 
 - The base needs no supports.
 - The X table prints on its end.
 - The saddle prints upside down. Supports touch only faces that do not slide.
-- The vice body needs supports under the overhang around the disc.
+- The vice body needs supports only under the flat overhang around the disc. The key slots, key sockets and jaw screw boss use 45° slopes, so they need none.
 
 ## Build order
 
@@ -110,6 +112,18 @@ The edge of the disc is tapered. A fixed lip holds the rear edge. At the front, 
 - The vice floor is 4 mm thicker. The first 5 mm floor was too flexible where it passes the edge of the disc.
 - Side screws replace the tapered gibs. They are simpler to print and to adjust.
 - There are no covers for the slide screws. The X table covers most of the slide. Brush out the dust.
+
+## Changes after the first build (2026-12-23)
+
+The first vice body printed with loose strands under the flat T-slot lips, the jaw-key tunnel and the jaw screw boss. The strands stopped the jaw keys from going in.
+
+- **Key slots:** a 45° slope replaces each flat lip. The jaw keys have the same slope, with a 0.3 mm gap on each face.
+- **Key sockets and tunnel:** a 45° roof with a 3 mm bridge at the top replaces the 16.6 mm flat ceiling.
+- **Jaw screw boss:** a 45° wedge fills the space below it.
+- **Jaw face ribs:** they start 6.8 mm higher, to clear the new socket roofs. Reprint both jaw faces.
+- **Reference marks:** stick-on X and Y travel scales with pointers, and a ruler on top of the fixed jaw.
+
+Reprint: `vice_body`, `moving_jaw`, `jaw_key` (2), `jaw_face_v`, `jaw_face_plain`. The base, saddle, X table and all other parts are unchanged.
 
 ## Builder's decisions
 
